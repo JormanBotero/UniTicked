@@ -3,20 +3,41 @@
 Sistema web para el reporte y gestión de fallas técnicas en laboratorios universitarios, desarrollado con Django y desplegado mediante un ecosistema DevOps con Jenkins y Docker.
 
 ---
-## Configuración inicial (una sola vez)
 
-**1. Clonar el repositorio**
+# Requisitos previos
+Antes de ejecutar el proyecto es necesario tener instalado:
+
+- Python 3.x
+- Git
+- Docker
+
+### Instalación de Docker
+- En Windows se recomienda instalar Docker Desktop
+- En Linux se puede instalar Docker Engine y Docker Compose Plugin.
+
+Verificar instalación:
+
 ```bash
-git clone https://github.com/TU-USUARIO/UniTicked-UV.git
-cd UniTicked-UV
+docker --version
+docker compose version
 ```
 
-**2. Cambiar a la rama de desarrollo**
+---
+
+## Configuración inicial (una sola vez)
+
+### 1. Clonar el repositorio
+```bash
+git clone https://github.com/TU-USUARIO/UniTicked.git
+cd UniTicked
+```
+
+### 2. Cambiar a la rama de desarrollo
 ```bash
 git checkout develop
 ```
 
-**3. Crear y activar el entorno virtual**
+### 3. Crear y activar el entorno virtual
 ```bash
 # Crear
 python -m venv venv
@@ -28,23 +49,58 @@ venv\Scripts\activate
 source venv/bin/activate
 ```
 
-**4. Instalar dependencias**
+### 4. Instalar dependencias
 ```bash
 pip install -r requirements.txt
 ```
 
-**5. Configurar variables de entorno**
+### 5. Configurar variables de entorno
 
 El `.env` debe contener:
+
+```env
+POSTGRES_DB=
+POSTGRES_USER=
+POSTGRES_PASSWORD=
+DATABASE_URL=
+DJANGO_SECRET_KEY=
+DJANGO_DEBUG=
+DJANGO_ALLOWED_HOSTS=
+SECRET_KEY=
 ```
-POSTGRES_DB
-POSTGRES_USER
-POSTGRES_PASSWORD
-DATABASE_URL
-DJANGO_SECRET_KEY
-DJANGO_DEBUG
-DJANGO_ALLOWED_HOSTS
-SECRET_KEY
+
+---
+
+# Ejecución del proyecto con Docker
+
+Una vez configurado el `.env`, ejecutar:
+
+```bash
+docker compose up --build
+```
+
+Este comando:
+
+- Construye la imagen Docker del proyecto.
+- Levanta los contenedores definidos en `docker-compose.yml`.
+- Inicia la aplicación Django y la base de datos PostgreSQL.
+
+Cuando la ejecución termine correctamente, la aplicación estará disponible en:
+
+```txt
+http://localhost:7006
+```
+
+Para detener los contenedores:
+
+```bash
+CTRL + C
+```
+
+O en segundo plano:
+
+```bash
+docker compose down
 ```
 
 ---
