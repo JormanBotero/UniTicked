@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}UniTicket{% endblock %} — Grupo 6</title>
+    <style>
+        :root {
+            --primary: #c0392b;
+            --bg: #f4f6f8;
+            --surface: #ffffff;
+            --border: #dde1e7;
+            --text: #1a1d23;
+            --text-muted: #6b7280;
+            --success: #16a34a;
+            --warning: #d97706;
+            --info: #2563eb;
+            --radius: 8px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        nav {
+            background: var(--primary);
+            color: white;
+            padding: 0 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 56px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.15);
+        }
+        .nav-brand { font-weight: 700; font-size: 1.2rem; text-decoration: none; color: white; }
+        .nav-links { display: flex; align-items: center; gap: 1rem; }
+        .nav-links a { color: rgba(255,255,255,.88); text-decoration: none; font-size: .9rem; padding: .3rem .6rem; border-radius: 4px; transition: background .15s; }
+        .nav-links a:hover { background: rgba(255,255,255,.18); color: white; }
+        .nav-user { font-size: .85rem; color: rgba(255,255,255,.7); }
+        .btn-logout { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3); color: white; padding: .3rem .8rem; border-radius: 4px; cursor: pointer; font-size: .85rem; }
+        .btn-logout:hover { background: rgba(255,255,255,.28); }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+        .messages { margin-bottom: 1.2rem; }
+        .alert { padding: .75rem 1rem; border-radius: var(--radius); margin-bottom: .5rem; font-size: .9rem; border-left: 4px solid; }
+        .alert-success { background: #f0fdf4; border-color: var(--success); color: #15803d; }
+        .alert-warning { background: #fffbeb; border-color: var(--warning); color: #92400e; }
+        .alert-error { background: #fef2f2; border-color: var(--primary); color: #991b1b; }
+        .alert-info { background: #eff6ff; border-color: var(--info); color: #1e40af; }
+
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+
+        .btn { display: inline-block; padding: .5rem 1.1rem; border-radius: var(--radius); font-size: .9rem; font-weight: 500; text-decoration: none; border: none; cursor: pointer; transition: opacity .15s; }
+        .btn:hover { opacity: .88; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-secondary { background: #e5e7eb; color: var(--text); }
+        .btn-sm { padding: .3rem .7rem; font-size: .82rem; }
+
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; font-size: .88rem; font-weight: 500; margin-bottom: .3rem; }
+        input[type=text], input[type=email], input[type=password], select, textarea {
+            width: 100%; padding: .55rem .8rem; border: 1px solid var(--border); border-radius: var(--radius);
+            font-size: .92rem; font-family: inherit; color: var(--text); background: var(--surface); transition: border-color .15s;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(192,57,43,.12); }
+        .errorlist { color: #c0392b; font-size: .82rem; list-style: none; margin-top: .25rem; }
+
+        .badge { display: inline-block; padding: .25rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+        .badge-abierto { background: #fef2f2; color: #c0392b; border: 1px solid #fca5a5; }
+        .badge-en_progreso { background: #fffbeb; color: #d97706; border: 1px solid #fcd34d; }
+        .badge-resuelto { background: #f0fdf4; color: #16a34a; border: 1px solid #86efac; }
+
+        table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+        th { text-align: left; padding: .75rem 1rem; background: #f9fafb; border-bottom: 2px solid var(--border); font-weight: 600; font-size: .83rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+        td { padding: .75rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #fafafa; }
+        .text-muted { color: var(--text-muted); font-size: .85rem; }
+    </style>
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<nav>
+    <a class="nav-brand" href="{% url 'tickets:dashboard' %}">🎫 UniTicket</a>
+    <div class="nav-links">
+        <a href="{% url 'tickets:dashboard' %}">Dashboard</a>
+        {% if user.es_estandar %}
+        <a href="{% url 'tickets:crear' %}">+ Nuevo Ticket</a>
+        {% endif %}
+        <span class="nav-user">{{ user.get_full_name|default:user.username }} · {{ user.get_rol_display }}</span>
+        <form method="post" action="{% url 'accounts:logout' %}" style="display:inline">
+            {% csrf_token %}
+            <button type="submit" class="btn-logout">Salir</button>
+        </form>
+    </div>
+</nav>
+{% endif %}
+
+<div class="container">
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>
