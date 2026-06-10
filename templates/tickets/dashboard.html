@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+    <h1>Dashboard</h1>
+    {% if user.es_estandar %}
+    <a href="{% url 'tickets:crear' %}" class="btn btn-primary">+ Nuevo Ticket</a>
+    {% endif %}
+</div>
+
+{% if tickets %}
+<div class="card" style="padding:0; overflow:hidden;">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Ubicación</th>
+                <th>Equipo</th>
+                <th>Estado</th>
+                <th>Fecha</th>
+                {% if user.es_tecnico %}<th>Reportado por</th>{% endif %}
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td>#{{ ticket.pk }}</td>
+                <td>{{ ticket.ubicacion }}</td>
+                <td>{{ ticket.identificador_equipo }}</td>
+                <td><span class="badge badge-{{ ticket.estado }}">{{ ticket.get_estado_display }}</span></td>
+                <td class="text-muted">{{ ticket.fecha_reporte|date:"d/m/Y H:i" }}</td>
+                {% if user.es_tecnico %}
+                <td>{{ ticket.reportado_por.get_full_name|default:ticket.reportado_por.username }}</td>
+                {% endif %}
+                <td><a href="{% url 'tickets:detalle' ticket.pk %}" class="btn btn-secondary btn-sm">Ver</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <p class="text-muted" style="text-align:center; padding:2rem 0;">
+        No hay tickets registrados.
+        {% if user.es_estandar %}<a href="{% url 'tickets:crear' %}">Crea el primero</a>{% endif %}
+    </p>
+</div>
+{% endif %}
+{% endblock %}
