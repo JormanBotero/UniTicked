@@ -7,6 +7,7 @@ class CustomUser(AbstractUser):
         ESTANDAR = 'estandar', 'Usuario Estándar'
         TECNICO = 'tecnico', 'Técnico'
 
+    email = models.EmailField(unique=True, verbose_name='email address')
     rol = models.CharField(
         max_length=10,
         choices=Rol.choices,

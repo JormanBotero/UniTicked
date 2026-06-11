@@ -19,6 +19,14 @@ class RegistroForm(UserCreationForm):
             'last_name', 'email', 'password1', 'password2'
         )
 
+    def unique_email(self):
+        email = self.cleaned_data.get('email')
+        if CustomUser.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                'Este correo ya está registrado.'
+            )
+        return email
+
     def save(self, commit=True):
         user = super().save(commit=False)
         user.email = self.cleaned_data['email']
