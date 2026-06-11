@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Nuevo Ticket{% endblock %}
+{% block content %}
+<div style="max-width:600px;">
+    <a href="{% url 'tickets:dashboard' %}" class="text-muted" style="text-decoration:none; font-size:.88rem;">&larr; Volver al dashboard</a>
+    <h1 style="margin:.5rem 0 1.5rem;">Nuevo Reporte</h1>
+    <div class="card">
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">Reportar falla</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

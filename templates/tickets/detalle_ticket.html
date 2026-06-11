@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Ticket #{{ ticket.pk }}{% endblock %}
+{% block content %}
+<a href="{% url 'tickets:dashboard' %}" class="text-muted" style="text-decoration:none; font-size:.88rem;">&larr; Volver al dashboard</a>
+
+<div style="display:flex; justify-content:space-between; align-items:start; margin:.5rem 0 1.5rem;">
+    <h1>Ticket #{{ ticket.pk }}</h1>
+    <span class="badge badge-{{ ticket.estado }}" style="font-size:1rem; padding:.4rem 1rem;">{{ ticket.get_estado_display }}</span>
+</div>
+
+<div class="card" style="margin-bottom:1.5rem;">
+    <table style="width:100%; border:none;">
+        <tr><td style="font-weight:600; width:180px; border:none; padding-left:0;">Ubicación</td><td style="border:none;">{{ ticket.ubicacion }}</td></tr>
+        <tr><td style="font-weight:600; border:none; padding-left:0;">Equipo</td><td style="border:none;">{{ ticket.identificador_equipo }}</td></tr>
+        <tr><td style="font-weight:600; border:none; padding-left:0;">Descripción</td><td style="border:none;">{{ ticket.descripcion|linebreaks }}</td></tr>
+        <tr><td style="font-weight:600; border:none; padding-left:0;">Reportado por</td><td style="border:none;">{{ ticket.reportado_por.get_full_name|default:ticket.reportado_por.username }}</td></tr>
+        <tr><td style="font-weight:600; border:none; padding-left:0;">Fecha</td><td style="border:none;">{{ ticket.fecha_reporte|date:"d/m/Y H:i" }}</td></tr>
+        {% if ticket.asignado_a %}
+        <tr><td style="font-weight:600; border:none; padding-left:0;">Técnico asignado</td><td style="border:none;">{{ ticket.asignado_a.get_full_name|default:ticket.asignado_a.username }}</td></tr>
+        {% endif %}
+        {% if ticket.nota_resolucion %}
+        <tr><td style="font-weight:600; border:none; padding-left:0;">Nota de resolución</td><td style="border:none;">{{ ticket.nota_resolucion|linebreaks }}</td></tr>
+        {% endif %}
+    </table>
+</div>
+
+{% if user.es_tecnico and ticket.estado != 'resuelto' %}
+<div class="card">
+    <h2 style="font-size:1.1rem; margin-bottom:1rem;">Actualizar estado</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Estado</label>
+            <select name="estado">
+                <option value="abierto" {% if ticket.estado == 'abierto' %}selected{% endif %}>Abierto</option>
+                <option value="en_progreso" {% if ticket.estado == 'en_progreso' %}selected{% endif %}>En Progreso</option>
+                <option value="resuelto" {% if ticket.estado == 'resuelto' %}selected{% endif %}>Resuelto</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Nota de resolución</label>
+            <textarea name="nota_resolucion" rows="3" placeholder="Opcional - Describe cómo se resolvió el problema...">{{ ticket.nota_resolucion }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Actualizar</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}
