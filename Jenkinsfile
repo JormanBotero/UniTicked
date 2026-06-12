@@ -45,6 +45,15 @@ pipeline {
             }
         }
 
+        stage('Unit Tests') {
+            steps {
+                sh """
+                    docker run --rm ${IMAGE_NAME}:latest \
+                        pytest -v
+                """
+            }
+        }
+
     }
 
     post {
