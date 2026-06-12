@@ -50,7 +50,20 @@ pipeline {
                 withCredentials([file(credentialsId: 'CREDENTIALS', variable: 'DOTENV')]) {
                     sh '''
                         cp $DOTENV .env
-                        docker compose run --rm web pytest -v
+                        docker compose -p uniticket-grupo-6-test down -v || true
+                        docker compose -p uniticket-grupo-6-test run --rm web pytest -v
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy to Staging') {
+            steps {
+                withCredentials([file(credentialsId: 'CREDENTIALS', variable: 'DOTENV')]) {
+                    sh '''
+                        cp $DOTENV .env
+                        docker compose -p uniticket-grupo-6 down -v
+                        docker compose -p uniticket-grupo-6 up -d --build
                     '''
                 }
             }
