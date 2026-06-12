@@ -19,7 +19,7 @@ class RegistroForm(UserCreationForm):
             'last_name', 'email', 'password1', 'password2'
         )
 
-    def unique_email(self):
+    def clean_email(self):
         email = self.cleaned_data.get('email')
         if CustomUser.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError(
