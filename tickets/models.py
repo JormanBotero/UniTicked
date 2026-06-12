@@ -9,6 +9,11 @@ class Ticket(models.Model):
         EN_PROGRESO = 'en_progreso', 'En Progreso'
         RESUELTO = 'resuelto', 'Resuelto'
 
+    numero = models.PositiveIntegerField(
+        default=0,
+        editable=False,
+        verbose_name='Número de ticket',
+    )
     ubicacion = models.CharField(
         max_length=100,
         verbose_name='Ubicación',
@@ -41,23 +46,22 @@ class Ticket(models.Model):
         related_name='tickets_reportados',
         verbose_name='Reportado por',
     )
-    asignado_a = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name='tickets_asignados',
-        verbose_name='Técnico asignado',
-        limit_choices_to={'rol': 'tecnico'},
-    )
     nota_resolucion = models.TextField(
         blank=True,
         verbose_name='Nota de resolución',
     )
 
+    def save(self, *args, **kwargs):
+        if not self.numero:
+            ultimo = Ticket.objects.filter(
+                reportado_por=self.reportado_por
+            ).aggregate(models.Max('numero'))['numero__max']
+            self.numero = (ultimo or 0) + 1
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return (
-            f"Ticket #{self.pk} - "
+            f"Ticket #{self.numero} - "
             f"{self.identificador_equipo} "
             f"({self.get_estado_display()})"
         )

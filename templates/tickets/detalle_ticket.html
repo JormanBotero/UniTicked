@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
-{% block title %}Ticket #{{ ticket.pk }}{% endblock %}
+{% block title %}Ticket #{{ ticket.numero }}{% endblock %}
 {% block content %}
 <a href="{% url 'tickets:dashboard' %}" class="text-muted" style="text-decoration:none; font-size:.88rem;">&larr; Volver al dashboard</a>
 
 <div style="display:flex; justify-content:space-between; align-items:start; margin:.5rem 0 1.5rem;">
-    <h1>Ticket #{{ ticket.pk }}</h1>
+    <h1>Ticket #{{ ticket.numero }}</h1>
     <span class="badge badge-{{ ticket.estado }}" style="font-size:1rem; padding:.4rem 1rem;">{{ ticket.get_estado_display }}</span>
 </div>
 
@@ -15,9 +15,6 @@
         <tr><td style="font-weight:600; border:none; padding-left:0;">Descripción</td><td style="border:none;">{{ ticket.descripcion|linebreaks }}</td></tr>
         <tr><td style="font-weight:600; border:none; padding-left:0;">Reportado por</td><td style="border:none;">{{ ticket.reportado_por.get_full_name|default:ticket.reportado_por.username }}</td></tr>
         <tr><td style="font-weight:600; border:none; padding-left:0;">Fecha</td><td style="border:none;">{{ ticket.fecha_reporte|date:"d/m/Y H:i" }}</td></tr>
-        {% if ticket.asignado_a %}
-        <tr><td style="font-weight:600; border:none; padding-left:0;">Técnico asignado</td><td style="border:none;">{{ ticket.asignado_a.get_full_name|default:ticket.asignado_a.username }}</td></tr>
-        {% endif %}
         {% if ticket.nota_resolucion %}
         <tr><td style="font-weight:600; border:none; padding-left:0;">Nota de resolución</td><td style="border:none;">{{ ticket.nota_resolucion|linebreaks }}</td></tr>
         {% endif %}

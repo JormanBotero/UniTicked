@@ -73,14 +73,15 @@ class TestRegistroView:
         response = client.post(url, datos)
         assert response.status_code == 302
 
-    def test_usuario_autenticado_en_registro_redirige(
+    def test_usuario_autenticado_en_registro_recibe_js(
         self, client, usuario_estandar
     ):
-        """Usuario ya autenticado en /registro/ debe redirigir."""
+        """Usuario autenticado en /registro/ recibe JS."""
         client.force_login(usuario_estandar)
         url = reverse('accounts:registro')
         response = client.get(url)
-        assert response.status_code == 302
+        assert response.status_code == 200
+        assert b'location.replace' in response.content
 
 
 class TestLoginView:
@@ -119,14 +120,15 @@ class TestLoginView:
         })
         assert response.status_code == 200
 
-    def test_usuario_autenticado_en_login_redirige(
+    def test_usuario_autenticado_en_login_recibe_js(
         self, client, usuario_estandar
     ):
-        """Usuario ya autenticado en /login/ debe redirigir."""
+        """Usuario autenticado en /login/ recibe JS."""
         client.force_login(usuario_estandar)
         url = reverse('accounts:login')
         response = client.get(url)
-        assert response.status_code == 302
+        assert response.status_code == 200
+        assert b'location.replace' in response.content
 
 
 class TestLogoutView:
