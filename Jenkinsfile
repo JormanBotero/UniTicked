@@ -48,14 +48,14 @@ pipeline {
         stage('Unit Tests') {
             steps {
                 withCredentials([file(credentialsId: 'CREDENTIALS', variable: 'DOTENV')]) {
-                    sh """
+                    sh '''
                         cp $DOTENV .env
                         docker compose run --rm web pytest -v
-                    """
+                    '''
                 }
             }
         }
-    } 
+    }
 
     post {
         success {
