@@ -60,11 +60,11 @@ pipeline {
         stage('Deploy to Staging') {
             steps {
                 withCredentials([file(credentialsId: 'CREDENTIALS', variable: 'DOTENV')]) {
-                    sh """
+                    sh '''
                         cp $DOTENV .env
                         docker compose -p uniticket-grupo-6 down -v
                         docker compose -p uniticket-grupo-6 up -d --build
-                    """
+                    '''
                 }
             }
         }
